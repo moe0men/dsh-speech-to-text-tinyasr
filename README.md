@@ -124,8 +124,8 @@ After setup, the composer has two microphone controls:
 - the official microphone inserts one final transcript after you stop;
 - the TinyASR live button (microphone with a small red dot) starts streaming
   recognition. Partial words are written into the draft while you speak.
-  The **Stop** square keeps the final text; **Cancel** removes the live draft
-  and restores the text that was there before recording.
+  The single **Stop** square ends the recording and keeps the final text in
+  the draft. There is no separate cancel control.
 
 The live button uses the plugin's own `tinyasrLive` Remote to the same local
 worker, using TinyASR's streaming `Session`. No

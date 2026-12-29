@@ -50,10 +50,7 @@ window.__ModuleLoader__.load({
       en: {
         start: 'Start live TinyASR voice input',
         stop: 'Stop and keep transcript',
-        cancel: 'Cancel live voice input',
         requesting: 'Preparing microphone…',
-        listening: 'Listening…',
-        finishing: 'Finishing…',
         notReady: 'TinyASR is not ready. Prepare the model in the Voice input bundle details.',
         draftChanged: 'The draft changed while recording, so live input stopped.',
         failed: 'Live voice input failed: {message}',
@@ -65,10 +62,7 @@ window.__ModuleLoader__.load({
       ru: {
         start: 'Включить живой голосовой ввод TinyASR',
         stop: 'Остановить и оставить текст',
-        cancel: 'Отменить живой голосовой ввод',
         requesting: 'Готовлю микрофон…',
-        listening: 'Слушаю…',
-        finishing: 'Завершаю…',
         notReady: 'TinyASR не готов. Подготовьте модель в настройках голосового ввода.',
         draftChanged: 'Черновик изменился во время записи — живой ввод остановлен.',
         failed: 'Ошибка живого ввода: {message}',
@@ -410,15 +404,6 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function CloseIcon() {
-      return h('svg', {
-        viewBox: '0 0 20 20', width: 14, height: 14, fill: 'none', stroke: 'currentColor',
-        strokeWidth: 1.8, strokeLinecap: 'round', 'aria-hidden': true,
-      },
-        h('path', { d: 'M5 5l10 10M15 5L5 15' }),
-      )
-    }
-
     const iconButtonStyle = {
       display: 'inline-flex',
       alignItems: 'center',
@@ -512,23 +497,6 @@ window.__ModuleLoader__.load({
       }, [applyText, handleSessionError])
       finishRef.current = finish
 
-      const cancel = useCallback(async () => {
-        const session = sessionRef.current
-        if (!session || session.finished) return
-        session.finished = true
-        clearTimeout(session.timer)
-        if (sessionRef.current === session) sessionRef.current = undefined
-        setPhase('finishing')
-        await session.controller.cancel().catch(() => {})
-        await session.capture.stop().catch(() => {})
-        if (!session.conflict && session.baseSet && session.expected !== session.originalDraft) {
-          session.inputActions.setDraft(session.originalDraft)
-          inputRef.current = { ...inputRef.current, draft: session.originalDraft }
-        }
-        setPhase('idle')
-        setError('')
-      }, [])
-
       const start = useCallback(async () => {
         if (sessionRef.current || inputRef.current.phase !== 'plain') return
         setError('')
@@ -620,14 +588,12 @@ window.__ModuleLoader__.load({
       if (recording || phase === 'finishing') {
         return h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 } },
           h('button', {
-            type: 'button', style: iconButtonStyle, title: t('cancel'), 'aria-label': t('cancel'), onClick: cancel,
-          }, h(CloseIcon)),
-          h('span', {
-            role: 'status',
-            style: { color: 'var(--dsw-alias-label-secondary)', fontSize: 12, whiteSpace: 'nowrap' },
-          }, phase === 'finishing' ? t('finishing') : t('listening')),
-          recording && h('button', {
-            type: 'button', style: iconButtonStyle, title: t('stop'), 'aria-label': t('stop'), onClick: () => { void finish() },
+            type: 'button',
+            style: { ...iconButtonStyle, color: 'var(--dsw-alias-brand-primary)' },
+            title: t('stop'),
+            'aria-label': t('stop'),
+            disabled: phase === 'finishing',
+            onClick: () => { void finish() },
           }, h(StopIcon)),
         )
       }
