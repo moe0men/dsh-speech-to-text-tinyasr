@@ -1,0 +1,49 @@
+{
+  "repository": "moe0men/tinyasr",
+  "worker": {
+    "tag": "worker-v0.1.0",
+    "version": "0.1.0",
+    "protocol": 1,
+    "platform": "win32-x64",
+    "file": "tinyasr-worker-win32-x64.exe",
+    "url": "https://github.com/moe0men/tinyasr/releases/download/worker-v0.1.0/tinyasr-worker-win32-x64.exe",
+    "sha256": "cde4b09a135efce50dbd8a95d5d60fa6e84f463d7600f0ae8d4cea5e3a16158b",
+    "bytes": 1277952
+  },
+  "models": {
+    "tag": "models-v2",
+    "languages": ["auto", "ru", "en", "uk"],
+    "files": [
+      {
+        "role": "model",
+        "archive": "en-ru-uk.tzf.gz",
+        "file": "en-ru-uk.tzf",
+        "url": "https://github.com/moe0men/tinyasr/releases/download/models-v2/en-ru-uk.tzf.gz",
+        "archiveSha256": "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53",
+        "archiveBytes": 33400935,
+        "sha256": "78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69",
+        "bytes": 38257705
+      },
+      {
+        "role": "vad",
+        "archive": "silero_vad.onnx.gz",
+        "file": "silero_vad.onnx",
+        "url": "https://github.com/moe0men/tinyasr/releases/download/models-v2/silero_vad.onnx.gz",
+        "archiveSha256": "4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13",
+        "archiveBytes": 1936861,
+        "sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+        "bytes": 2204103
+      },
+      {
+        "role": "para",
+        "archive": "tinypar.tpar.gz",
+        "file": "tinypar.tpar",
+        "url": "https://github.com/moe0men/tinyasr/releases/download/models-v2/tinypar.tpar.gz",
+        "archiveSha256": "e8b35212b43fd673de7fd86ced813fe44a2b126132a52b1c394d227e04917f4c",
+        "archiveBytes": 714848,
+        "sha256": "0a1d94dd4580a67ba3a38946ff66681e2640bf02e411604410a12b6103896ac9",
+        "bytes": 809036
+      }
+    ]
+  }
+}
