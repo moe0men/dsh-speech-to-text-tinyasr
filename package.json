@@ -1,6 +1,6 @@
 {
   "name": "dsh-speech-to-text-tinyasr",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Local TinyASR speech recognition provider for DeepSeek Harness (Russian, English, Ukrainian)",
   "license": "MIT",
   "type": "module",
@@ -13,12 +13,14 @@
   },
   "exports": {
     ".": "./index.js",
+    "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
     "./package.json": "./package.json"
   },
   "files": [
     "index.js",
+    "client.js",
     "src",
     "runtime",
     "cordis.patch.yml",
@@ -31,6 +33,14 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-locale"
+      ]
     }
   }
 }

@@ -219,6 +219,25 @@ export class TinyAsrProvider {
     }, signal)
   }
 
+  /**
+   * Execute one command of the streaming worker protocol through the same
+   * serialized worker queue as final transcription.
+   * @param command - stream_start, stream_push, stream_finish, or stream_cancel.
+   * @param fields - command-specific protocol fields.
+   * @returns the raw validated worker result containing an events array.
+   */
+  async liveRequest(command, fields = {}) {
+    return await this.enqueue(async (combined) => {
+      if (!RECORDABLE.has(this.state.phase)) {
+        throw new Error(this.state.phase === 'unprepared'
+          ? 'Prepare TinyASR before recording'
+          : `TinyASR is not ready (${this.state.phase})`)
+      }
+      const worker = await this.start(combined)
+      return await this.request(worker, { command, ...fields }, combined)
+    }, this.lifetime.signal)
+  }
+
   resolveLanguage(language) {
     const actual = language === 'auto' ? this.config.defaultLanguage : language
     if (!this.manifest.models.languages.includes(actual)) {
@@ -351,6 +370,19 @@ export class TinyAsrProvider {
         worker.pending.delete(message.id)
         entry.reject(new Error('TinyASR worker returned an invalid transcript'))
         void this.terminateWorker(worker, new Error('TinyASR worker returned an invalid transcript'))
+        return
+      }
+      worker.pending.delete(message.id)
+      entry.resolve(message)
+      return
+    }
+    if (message?.type === 'events') {
+      const entry = typeof message.id === 'string' ? worker.pending.get(message.id) : undefined
+      if (entry === undefined) return
+      if (!Array.isArray(message.events)) {
+        worker.pending.delete(message.id)
+        entry.reject(new Error('TinyASR worker returned an invalid event list'))
+        void this.terminateWorker(worker, new Error('TinyASR worker returned an invalid event list'))
         return
       }
       worker.pending.delete(message.id)

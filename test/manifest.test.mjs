@@ -6,7 +6,7 @@ const manifest = JSON.parse(readFileSync(new URL('../runtime/releases.json', imp
 
 test('worker release is pinned to a concrete tag, platform and checksum', () => {
   assert.equal(manifest.worker.platform, 'win32-x64')
-  assert.equal(manifest.worker.protocol, 1)
+  assert.equal(manifest.worker.protocol, 2)
   assert.match(manifest.worker.tag, /^worker-v\d+\.\d+\.\d+$/)
   assert.match(manifest.worker.url, /\/releases\/download\/worker-v\d+\.\d+\.\d+\//)
   assert.doesNotMatch(manifest.worker.url, /\/latest\//)

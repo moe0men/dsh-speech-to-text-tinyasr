@@ -1,14 +1,14 @@
 {
   "repository": "moe0men/tinyasr",
   "worker": {
-    "tag": "worker-v0.1.0",
-    "version": "0.1.0",
-    "protocol": 1,
+    "tag": "worker-v0.2.0",
+    "version": "0.2.0",
+    "protocol": 2,
     "platform": "win32-x64",
     "file": "tinyasr-worker-win32-x64.exe",
-    "url": "https://github.com/moe0men/tinyasr/releases/download/worker-v0.1.0/tinyasr-worker-win32-x64.exe",
-    "sha256": "cde4b09a135efce50dbd8a95d5d60fa6e84f463d7600f0ae8d4cea5e3a16158b",
-    "bytes": 1277952
+    "url": "https://github.com/moe0men/tinyasr/releases/download/worker-v0.2.0/tinyasr-worker-win32-x64.exe",
+    "sha256": "f6c952f60e37c760b44b2f073268e9bdfb1884b5b35b9743678733347554d39e",
+    "bytes": 1350656
   },
   "models": {
     "tag": "models-v2",

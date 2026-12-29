@@ -1,6 +1,7 @@
 /** Host plugin registering the local TinyASR speech-to-text provider. */
 import { isAbsolute } from 'node:path'
 import { TinyAsrProvider } from './src/provider.js'
+import { TinyAsrLiveService } from './src/live.js'
 import { assertSupportedPlatform, releaseManifest } from './src/runtime.js'
 
 export const name = 'speech-to-text-tinyasr'
@@ -70,6 +71,9 @@ export function apply(ctx, rawConfig) {
     throw new Error(`TinyASR defaultLanguage is not supported by this model set: ${config.defaultLanguage}`)
   }
   const provider = new TinyAsrProvider(ctx, config, manifest)
+  ctx.provide('tinyasrLive', new TinyAsrLiveService(provider, () => {
+    try { return ctx.speechToText.snapshot().selection.language } catch { return '' }
+  }))
   const info = {
     id: config.providerId,
     name: 'TinyASR (en-ru-uk)',

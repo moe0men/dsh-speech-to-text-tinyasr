@@ -4,18 +4,19 @@ Local speech recognition for DeepSeek Harness using
 [TinyASR](https://github.com/dkaraush/tinyasr) through the fork
 [moe0men/tinyasr](https://github.com/moe0men/tinyasr).
 
-This repository is a Host-only DSH bundle. It registers one additional
-recognizer, `tinyasr-local`, in the built-in `speechToText` service. It does
-not replace the built-in microphone interface, speech API, or the official
-cloud/SenseVoice providers.
+This repository is a DSH bundle with a Host provider and a small Client UI. The
+Host half registers `tinyasr-local` in the built-in `speechToText` service. The
+Client half adds a second microphone button that streams PCM to TinyASR and
+types the recognized words into the composer draft while you are still
+speaking. The built-in microphone interface, speech API, and official
+cloud/SenseVoice providers remain unchanged.
 
 ## Requirements
 
 - DeepSeek Harness `0.4.0-rc.1` or a compatible `0.4.x` release.
 - Windows x64. Other platforms are not released yet.
-- The official **Voice input** bundle installed and enabled. The microphone
-  button is owned by its UI/API plugins; if those rows are disabled in the
-  profile, enable them separately.
+- The official **Voice input** bundle installed and enabled. It provides the
+  `speechToText` service and the ordinary microphone button.
 
 ## Install
 
@@ -46,7 +47,7 @@ the recognizer list. Choose `TinyASR (en-ru-uk)`, choose the language (`ru` for
 Russian), and press **Download and prepare**.
 The provider downloads these pinned assets:
 
-- `worker-v0.1.0` → `tinyasr-worker-win32-x64.exe`;
+- `worker-v0.2.0` → `tinyasr-worker-win32-x64.exe`;
 - `models-v2` → `en-ru-uk.tzf.gz`, `silero_vad.onnx.gz`, `tinypar.tpar.gz`.
 
 Both workers and models come from
@@ -59,7 +60,7 @@ The cache layout is:
 
 ```text
 <DSH home>/speech-to-text/tinyasr/
-  workers/worker-v0.1.0/tinyasr-worker-win32-x64.exe
+  workers/worker-v0.2.0/tinyasr-worker-win32-x64.exe
   models/models-v2/en-ru-uk.tzf
   models/models-v2/silero_vad.onnx
   models/models-v2/tinypar.tpar
@@ -115,6 +116,26 @@ node --test
 The worker and model releases are built and published by the fork's GitHub
 Actions workflows. This plugin repository only pins their release URLs,
 lengths, and SHA-256 values.
+
+## Live dictation
+
+After setup, the composer has two microphone controls:
+
+- the official microphone inserts one final transcript after you stop;
+- the TinyASR live button (microphone with a small red dot) starts streaming
+  recognition. Partial words are written into the draft while you speak.
+  The **Stop** square keeps the final text; **Cancel** removes the live draft
+  and restores the text that was there before recording.
+
+The live button uses the plugin's own `tinyasrLive` Remote to the same local
+worker, using TinyASR's streaming `Session`. No
+audio leaves the computer. The transcript is committed to the draft only
+through the normal composer; sending is still your decision.
+
+Live recording is capped at 120 seconds. If you edit the draft while it is
+recording, live updates stop rather than overwriting your edit. The built-in
+button remains the right choice when existing draft references/attachments
+must be preserved exactly; live mode replaces the selected plain-text range.
 
 ## Licenses
 

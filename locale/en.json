@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "TinyASR voice input",
-    "description": "Adds a local TinyASR recognizer for Russian, English and Ukrainian to voice input. The worker and models download from pinned GitHub releases on first setup; recordings stay on this computer. Windows x64 only, final transcripts only."
+    "description": "Adds a local TinyASR recognizer for Russian, English and Ukrainian to voice input, plus a live microphone button that types text into the draft while you speak. The worker and models download from pinned GitHub releases on first setup; recordings stay on this computer. Windows x64 only."
   }
 }
