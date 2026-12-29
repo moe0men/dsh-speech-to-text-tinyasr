@@ -49,10 +49,9 @@ window.__ModuleLoader__.load({
     const DICTIONARIES = {
       en: {
         start: 'Start live TinyASR voice input',
-        stop: 'Stop and keep transcript',
+        stop: 'Stop',
         requesting: 'Preparing microphone…',
         notReady: 'TinyASR is not ready. Prepare the model in the Voice input bundle details.',
-        draftChanged: 'The draft changed while recording, so live input stopped.',
         failed: 'Live voice input failed: {message}',
         'capture.permission': 'Microphone access was denied.',
         'capture.device': 'No microphone was found.',
@@ -61,10 +60,9 @@ window.__ModuleLoader__.load({
       },
       ru: {
         start: 'Включить живой голосовой ввод TinyASR',
-        stop: 'Остановить и оставить текст',
+        stop: 'Остановить',
         requesting: 'Готовлю микрофон…',
         notReady: 'TinyASR не готов. Подготовьте модель в настройках голосового ввода.',
-        draftChanged: 'Черновик изменился во время записи — живой ввод остановлен.',
         failed: 'Ошибка живого ввода: {message}',
         'capture.permission': 'Нет доступа к микрофону.',
         'capture.device': 'Микрофон не найден.',
@@ -443,17 +441,22 @@ window.__ModuleLoader__.load({
         return tRef.current('failed', { message })
       }, [])
 
+      const stopSilently = useCallback((session) => {
+        if (!session || session.finished) return
+        session.finished = true
+        clearTimeout(session.timer)
+        if (sessionRef.current === session) sessionRef.current = undefined
+        void session.controller.cancel()
+        void session.capture.stop().catch(() => {})
+        setPhase('idle')
+        setError('')
+      }, [])
+
       const applyText = useCallback((session, text) => {
-        if (!session || session.finished || session.conflict) return false
+        if (!session || session.finished) return false
         if (!session.baseSet) return false
-        if (inputRef.current.draft !== session.expected) {
-          session.conflict = true
-          session.finished = true
-          if (sessionRef.current === session) sessionRef.current = undefined
-          setPhase('error')
-          setError(tRef.current('draftChanged'))
-          void session.capture.stop().catch(() => {})
-          void session.controller.cancel()
+        if (inputRef.current.phase !== 'plain' || inputRef.current.draft !== session.expected) {
+          stopSilently(session)
           return false
         }
         const nextDraft = session.prefix + text + session.suffix
@@ -463,7 +466,7 @@ window.__ModuleLoader__.load({
           inputRef.current = { ...inputRef.current, draft: nextDraft }
         }
         return true
-      }, [])
+      }, [stopSilently])
 
       const handleSessionError = useCallback((session, failure) => {
         if (session.finished) return
@@ -505,7 +508,6 @@ window.__ModuleLoader__.load({
           sessionId,
           finished: false,
           finishing: false,
-          conflict: false,
           baseSet: false,
           originalDraft: inputRef.current.draft,
           expected: inputRef.current.draft,
@@ -555,17 +557,14 @@ window.__ModuleLoader__.load({
       useEffect(() => {
         const session = sessionRef.current
         if (!session || session.finished || !session.baseSet) return
-        if (input.draft !== session.expected) {
-          session.conflict = true
-          session.finished = true
-          if (sessionRef.current === session) sessionRef.current = undefined
-          clearTimeout(session.timer)
-          setPhase('error')
-          setError(tRef.current('draftChanged'))
-          void session.capture.stop().catch(() => {})
-          void session.controller.cancel()
-        }
-      }, [input.draft])
+        if (input.draft !== session.expected) stopSilently(session)
+      }, [input.draft, stopSilently])
+
+      useEffect(() => {
+        if (input.phase === 'plain') return
+        const session = sessionRef.current
+        if (session) stopSilently(session)
+      }, [input.phase, stopSilently])
 
       useEffect(() => {
         const capturedSessionId = sessionId
@@ -577,7 +576,7 @@ window.__ModuleLoader__.load({
           sessionRef.current = undefined
           void session.controller.cancel()
           void session.capture.stop()
-          if (!session.conflict && session.baseSet && session.expected !== session.originalDraft) {
+          if (session.baseSet && session.expected !== session.originalDraft) {
             session.inputActions.setDraft(session.originalDraft)
           }
         }
