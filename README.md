@@ -35,14 +35,15 @@ The bundle inserts the provider with:
 - default language hint `ru`;
 - cache root `dshHomePath('speech-to-text', 'tinyasr')`.
 
-It asks the built-in speech service to select this provider and language when
-it activates. This preference is stored in the DSH profile by the speech
-service's own settings API.
+It registers the provider but does not change your speech preferences. Select
+`TinyASR (en-ru-uk)` and the desired language in the official **Voice input**
+bundle details; DSH saves that choice through its own settings service.
 
 ## First use
 
 Open the official **Voice input** bundle details. The new provider appears in
-the recognizer list. Choose it if needed and press **Download and prepare**.
+the recognizer list. Choose `TinyASR (en-ru-uk)`, choose the language (`ru` for
+Russian), and press **Download and prepare**.
 The provider downloads these pinned assets:
 
 - `worker-v0.1.0` → `tinyasr-worker-win32-x64.exe`;
@@ -101,7 +102,6 @@ The bundle supplies the defaults. To override them, edit the
 | `inferenceTimeoutMs` | `120000` | One transcription deadline |
 | `idleTimeoutMs` | `300000` | Worker idle release; `0` keeps it warm |
 | `maxPending` | `4` | Bounded serial transcription queue |
-| `selectOnActivate` | `true` | Select this provider and language through Settings |
 
 ## Development
 

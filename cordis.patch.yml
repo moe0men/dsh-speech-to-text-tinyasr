@@ -5,4 +5,3 @@
         dataRoot: !!js dshHomePath('speech-to-text', 'tinyasr')
         defaultLanguage: ru
         threads: 2
-        selectOnActivate: true

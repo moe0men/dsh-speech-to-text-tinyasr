@@ -20,7 +20,6 @@ const DEFAULTS = Object.freeze({
   maxLogBytes: 64 * 1024,
   maxResponseBytes: 128 * 1024,
   progressIntervalMs: 100,
-  selectOnActivate: true,
 })
 
 function positiveInteger(value, field, maximum = Number.MAX_SAFE_INTEGER) {
@@ -41,9 +40,6 @@ function normalizeConfig(raw) {
   if (typeof config.defaultLanguage !== 'string') {
     throw new Error('TinyASR defaultLanguage must be a string')
   }
-  if (typeof config.selectOnActivate !== 'boolean') {
-    throw new Error('TinyASR selectOnActivate must be boolean')
-  }
   positiveInteger(config.threads, 'threads', 64)
   positiveInteger(config.beam, 'beam', 16)
   positiveInteger(config.maxAudioBytes, 'maxAudioBytes')
@@ -58,21 +54,6 @@ function normalizeConfig(raw) {
     throw new Error('TinyASR idleTimeoutMs must be a non-negative integer')
   }
   return config
-}
-
-async function selectProvider(ctx, config) {
-  try {
-    if (ctx.get('settings') === undefined) return
-    const current = ctx.speechToText.snapshot().selection
-    if (current.mode === 'explicit' && current.providerId === config.providerId
-      && current.language === config.defaultLanguage) return
-    await ctx.speechToText.configure({
-      providerId: config.providerId,
-      language: config.defaultLanguage,
-    })
-  } catch (error) {
-    ctx.logger.warn('TinyASR could not select itself as the default speech provider', error)
-  }
 }
 
 /**
@@ -108,7 +89,6 @@ export function apply(ctx, rawConfig) {
       transcribe: async (input, signal) => await provider.transcribe(input, signal),
     })
     provider.inspect()
-    if (config.selectOnActivate) void selectProvider(ctx, config)
     return async () => {
       const removing = unregister()
       await provider.dispose()
