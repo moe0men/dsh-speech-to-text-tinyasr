@@ -28,7 +28,7 @@ export class TinyAsrLiveService {
   }
 
   /** Open one streaming session with the configured TinyASR language. */
-  async start(language = '') {
+  async start(language) {
     if (this.active || this.starting) throw new Error('A TinyASR live session is already active')
     this.starting = true
     try {

@@ -1,6 +1,6 @@
 {
   "name": "dsh-speech-to-text-tinyasr",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Local TinyASR speech recognition provider for DeepSeek Harness (Russian, English, Ukrainian)",
   "license": "MIT",
   "type": "module",
