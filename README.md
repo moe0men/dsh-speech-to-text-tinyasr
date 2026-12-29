@@ -1,62 +1,33 @@
-# dsh-speech-to-text-tinyasr
+# Голосовой ввод TinyASR для DeepSeek Harness
 
-Local speech recognition for DeepSeek Harness using
-[TinyASR](https://github.com/dkaraush/tinyasr) through the fork
-[moe0men/tinyasr](https://github.com/moe0men/tinyasr).
+Плагин добавляет локальное распознавание русской, английской и украинской речи через [TinyASR](https://github.com/dkaraush/tinyasr) и форк [moe0men/tinyasr](https://github.com/moe0men/tinyasr). Аудио обрабатывается на этом компьютере и не отправляется в облако.
 
-This repository is a DSH bundle with a Host provider and a small Client UI. The
-Host half registers `tinyasr-local` in the built-in `speechToText` service. The
-Client half adds a second microphone button that streams PCM to TinyASR and
-types the recognized words into the composer draft while you are still
-speaking. The built-in microphone interface, speech API, and official
-cloud/SenseVoice providers remain unchanged.
+Совместимость: **DeepSeek Harness 0.4.0-rc.1**, декларация `engines.dsh: ^0.4.0-rc.1`. Поддерживается Windows x64.
 
-## Requirements
+Плагин добавляет в встроенный сервис `speechToText` провайдер `tinyasr-local`, а в поле ввода сообщения — отдельную кнопку живого голосового ввода. Встроенный микрофон, облачное распознавание и SenseVoice остаются без изменений.
 
-- DeepSeek Harness `0.4.0-rc.1` or a compatible `0.4.x` release.
-- Windows x64. Other platforms are not released yet.
-- The official **Voice input** bundle installed and enabled. It provides the
-  `speechToText` service and the ordinary microphone button.
+## Установка и обновление из GitHub
 
-## Install
+Плагин распространяется из репозитория [moe0men/dsh-speech-to-text-tinyasr](https://github.com/moe0men/dsh-speech-to-text-tinyasr). Для установки без локальной папки добавьте в DSH **Плагины → Discover → Управление источниками индекса** адрес:
 
-Clone this repository and install the directory as a local DSH plugin:
-
-```sh
-git clone https://github.com/moe0men/dsh-speech-to-text-tinyasr.git
+```text
+https://raw.githubusercontent.com/moe0men/dsh-plugins-index/main/index.json
 ```
 
-In DSH open **Plugins** → **Add plugin** and choose the cloned directory, or
-use the plugin manager's local bundle installation. There are no npm
-dependencies or install scripts.
+Найдите плагин в Discover и нажмите **Установить**. DSH сохранит зависимость как Git-пакет, закреплённый на полном SHA коммита, а не как `link:` на локальный каталог. После публикации новой версии индекса в карточке плагина появится **Доступно обновление**; нажмите **Обновить**, и DSH заменит закреплённый коммит новым.
 
-The bundle inserts the provider with:
+Для работы нужен включённый официальный бандл **Голосовой ввод**: он предоставляет сервис `speechToText` и обычную кнопку микрофона.
 
-- provider id `tinyasr-local`;
-- default language hint `ru`;
-- cache root `dshHomePath('speech-to-text', 'tinyasr')`.
+## Первая подготовка
 
-It registers the provider but does not change your speech preferences. Select
-`TinyASR (en-ru-uk)` and the desired language in the official **Voice input**
-bundle details; DSH saves that choice through its own settings service.
+Откройте настройки официального бандла **Голосовой ввод**, выберите распознаватель **TinyASR (en-ru-uk)** и язык (`ru` для русского), затем нажмите **Скачать и подготовить**.
 
-## First use
-
-Open the official **Voice input** bundle details. The new provider appears in
-the recognizer list. Choose `TinyASR (en-ru-uk)`, choose the language (`ru` for
-Russian), and press **Download and prepare**.
-The provider downloads these pinned assets:
+Плагин скачивает закреплённые файлы из релизов форка:
 
 - `worker-v0.2.0` → `tinyasr-worker-win32-x64.exe`;
 - `models-v2` → `en-ru-uk.tzf.gz`, `silero_vad.onnx.gz`, `tinypar.tpar.gz`.
 
-Both workers and models come from
-[moe0men/tinyasr releases](https://github.com/moe0men/tinyasr/releases).
-Every download is verified by byte length and SHA-256. The compressed model
-files are decompressed, and the decompressed files are checked by their own
-pinned SHA-256. The worker runs only after verification succeeds.
-
-The cache layout is:
+Каждый файл проверяется по размеру и SHA-256. Архивы моделей распаковываются, после чего проверяются и распакованные файлы. Worker запускается только после успешной проверки. Кэш находится в `dshHomePath('speech-to-text', 'tinyasr')`, обычно:
 
 ```text
 <DSH home>/speech-to-text/tinyasr/
@@ -66,78 +37,68 @@ The cache layout is:
   models/models-v2/tinypar.tpar
 ```
 
-After preparation, use the built-in microphone button in the composer. Stop
-recording to insert the final transcript into the draft for review.
+## Как пользоваться
 
-## Behaviour and limits
+В поле ввода сообщения будут две кнопки микрофона:
 
-- Audio is processed locally by a managed child process. Nothing is sent to a
-  cloud service by this provider.
-- Supported language hints are `auto`, `ru`, `en`, and `uk`. `auto` currently
-  means the configured `defaultLanguage`, which is `ru`. There is no spoken
-  language identification yet.
-- Only complete recordings are supported. DSH's current speech service has a
-  final-transcript contract, so this version does not show live captions while
-  speaking. The worker protocol is versioned for a future streaming mode.
-- The worker is stopped after five minutes idle by default. The prepared
-  models stay cached. The worker restarts on the next recording.
-- Cancellation or a worker failure terminates the process. The next
-  recording starts a fresh one.
-- If the worker executable is updated later, a new release tag must be pinned
-  in `runtime/releases.json`; the provider never follows `latest`.
+- **Обычный микрофон** — встроенное распознавание после остановки записи;
+- **Микрофон с красной точкой** — живой ввод TinyASR. Нажмите его и говорите: распознанный текст появляется в черновике прямо во время речи.
 
-## Configuration
+Пока идёт живая запись, вместо кнопки запуска показывается **одна кнопка с квадратом**. Нажмите её, чтобы остановить запись; финальный текст останется в поле ввода. Отдельной кнопки отмены нет.
 
-The bundle supplies the defaults. To override them, edit the
-`speech-to-text-tinyasr` row's config in the DSH profile:
+Промежуточный текст может меняться по мере поступления новых слов — TinyASR уточняет распознавание. Отправка сообщения остаётся ручной: плагин только заполняет черновик.
 
-| Field | Default | Meaning |
+## Живой ввод и ограничения
+
+- Живой режим использует потоковый протокол worker на `tinyasr::Session` и Remote-сервис `tinyasrLive`. Звук передаётся в локальный worker; на сервер ничего не уходит.
+- Поддерживаются языковые подсказки `auto`, `ru`, `en`, `uk`. Режим `auto` использует выбранный язык голосового ввода, а если он не поддерживается — `defaultLanguage` (по умолчанию `ru`). Определения языка по речи пока нет.
+- Живая запись ограничена 120 секундами.
+- Если изменить черновик во время записи, живое обновление остановится, чтобы не затереть правки. Текст, уже вставленный до этого, останется в поле.
+- Живой ввод заменяет выделенный диапазон обычного текста. Для черновиков с вложениями, ссылками и чипами лучше использовать встроенный микрофон.
+- Worker останавливается после пяти минут простоя, модели остаются в кэше и переиспользуются.
+- Отмена или сбой worker завершают процесс; следующая запись запускает новый.
+- При обновлении worker или моделей закреплённые теги, размеры и SHA-256 меняются в `runtime/releases.json`; плагин не использует `latest`.
+
+## Настройки
+
+Значения по умолчанию задаёт бандл. Их можно переопределить в конфигурации строки `speech-to-text-tinyasr` в профиле DSH:
+
+| Поле | По умолчанию | Назначение |
 | --- | --- | --- |
-| `providerId` | `tinyasr-local` | Registered id, never `auto` |
-| `dataRoot` | DSH home `speech-to-text/tinyasr` | Absolute cache directory |
-| `defaultLanguage` | `ru` | Language used for the `auto` hint |
-| `threads` | `2` | TinyASR CPU worker threads |
-| `beam` | `4` | Full-context decoding beam |
-| `maxAudioBytes` | `4194304` | Largest accepted WAV |
-| `prepareTimeoutMs` | `900000` | Download/load deadline |
-| `inferenceTimeoutMs` | `120000` | One transcription deadline |
-| `idleTimeoutMs` | `300000` | Worker idle release; `0` keeps it warm |
-| `maxPending` | `4` | Bounded serial transcription queue |
+| `providerId` | `tinyasr-local` | ID провайдера, не `auto` |
+| `dataRoot` | `speech-to-text/tinyasr` в DSH home | Абсолютный каталог кэша |
+| `defaultLanguage` | `ru` | Язык для подсказки `auto` |
+| `threads` | `2` | Потоки CPU для TinyASR |
+| `beam` | `4` | Ширина beam-поиска |
+| `maxAudioBytes` | `4194304` | Максимальный размер WAV |
+| `prepareTimeoutMs` | `900000` | Тайм-аут скачивания и загрузки |
+| `inferenceTimeoutMs` | `120000` | Тайм-аут одной расшифровки |
+| `idleTimeoutMs` | `300000` | Освобождение worker по простою; `0` — не останавливать |
+| `maxPending` | `4` | Размер очереди расшифровок |
 
-## Development
+## Проверка
 
-The plugin uses only Node.js built-ins and native `fetch`. Node.js 22+ is
-recommended. The bundled provider is plain ESM, with no build step.
+Плагин не требует сборки: Host- и Client-части написаны на простом ESM и используют только встроенные средства Node.js и браузера.
 
-```sh
+```powershell
 node --test
 ```
 
-The worker and model releases are built and published by the fork's GitHub
-Actions workflows. This plugin repository only pins their release URLs,
-lengths, and SHA-256 values.
+Тесты проверяют закреплённые релизы worker и моделей, сборку слов из потоковых событий и кодирование PCM16.
 
-## Live dictation
+## Структура
 
-After setup, the composer has two microphone controls:
+- `index.js` — регистрация провайдера и Remote-сервиса `tinyasrLive`.
+- `client.js` — кнопка живого ввода и обновление черновика.
+- `src/provider.js` — очередь запросов и жизненный цикл worker.
+- `src/live.js` — команды `start`, `push`, `finish`, `cancel` для потокового режима.
+- `src/runtime.js` — скачивание, распаковка и проверка ассетов.
+- `runtime/releases.json` — закреплённые версии, размеры и SHA-256.
+- `test/` — автономные тесты.
+- `cordis.patch.yml`, `package.json`, `locale/`, `icon.svg` — bundle, локализация и оформление.
 
-- the official microphone inserts one final transcript after you stop;
-- the TinyASR live button (microphone with a small red dot) starts streaming
-  recognition. Partial words are written into the draft while you speak.
-  The single **Stop** square ends the recording and keeps the final text in
-  the draft. There is no separate cancel control.
+Worker и модели публикуются в релизах форка через GitHub Actions. Плагин хранит только ссылки, размеры и контрольные суммы этих файлов.
 
-The live button uses the plugin's own `tinyasrLive` Remote to the same local
-worker, using TinyASR's streaming `Session`. No
-audio leaves the computer. The transcript is committed to the draft only
-through the normal composer; sending is still your decision.
+## Лицензии
 
-Live recording is capped at 120 seconds. If you edit the draft while it is
-recording, live updates stop rather than overwriting your edit. The built-in
-button remains the right choice when existing draft references/attachments
-must be preserved exactly; live mode replaces the selected plain-text range.
-
-## Licenses
-
-The plugin code is MIT. TinyASR and its model files are Apache-2.0 from the
-upstream project; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Код плагина распространяется по лицензии MIT. TinyASR и файлы моделей — Apache-2.0 исходного проекта; подробности в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
